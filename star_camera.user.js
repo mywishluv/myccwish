@@ -4,7 +4,7 @@
 // @author       muz
 // @updateURL    https://raw.githubusercontent.com/mywishluv/myccwish/main/star_camera.user.js
 // @downloadURL  https://raw.githubusercontent.com/mywishluv/myccwish/main/star_camera.user.js
-// @version      5.1.4
+// @version      5.1.5
 // @description  크랙 채팅을 이름을 바꾼 예쁜 소설 원고 이미지로 저장 · 문단 콕콕 고르기 · 형광펜·밑줄·스티커 · 테마 18종·내 색·창 테두리 · 폰·PC 지원
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4gPGRlZnM+IDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkY4REJBIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNDNzdERkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3QzZDRjIiLz4gPC9saW5lYXJHcmFkaWVudD4gPHJhZGlhbEdyYWRpZW50IGlkPSJnbG93IiBjeD0iLjMiIGN5PSIuMiIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuNDUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0ic3RhciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRTI3QSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGQjAyMCIvPjwvbGluZWFyR3JhZGllbnQ+IDwvZGVmcz4gPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjYmcpIi8+IDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2dsb3cpIi8+IDxwYXRoIGQ9Ik0xMTIgMTg2YTQyIDQyIDAgMCAxIDQyLTQyaDMwbDIyLTMwaDEwMGwyMiAzMGgzMGE0MiA0MiAwIDAgMSA0MiA0MnYxNTJhNDIgNDIgMCAwIDEtNDIgNDJIMTU0YTQyIDQyIDAgMCAxLTQyLTQyeiIgZmlsbD0iI2ZmZiIvPiA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNjIiIHI9Ijc4IiBmaWxsPSIjRjRFQ0ZGIi8+IDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UyRDJGRiIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yNTYgMjA0YzYgMzQgMTggNDYgNTIgNTItMzQgNi00NiAxOC01MiA1Mi02LTM0LTE4LTQ2LTUyLTUyIDM0LTYgNDYtMTggNTItNTJ6IiBmaWxsPSJ1cmwoI3N0YXIpIi8+IDxjaXJjbGUgY3g9IjM1NiIgY3k9IjE4MiIgcj0iOSIgZmlsbD0iI0ZGQjAyMCIvPiA8cGF0aCBkPSJNNDEwIDg0YzMgMTcgOSAyMyAyNiAyNi0xNyAzLTIzIDktMjYgMjYtMy0xNy05LTIzLTI2LTI2IDE3LTMgMjMtOSAyNi0yNnoiIGZpbGw9IiNGRkYzQjAiLz4gPHBhdGggZD0iTTk2IDM5MmMyIDExIDYgMTUgMTcgMTctMTEgMi0xNSA2LTE3IDE3LTItMTEtNi0xNS0xNy0xNyAxMS0yIDE1LTYgMTctMTd6IiBmaWxsPSIjRkZGM0IwIiBvcGFjaXR5PSIuOSIvPiA8L3N2Zz4=
 // @match        https://crack.wrtn.ai/*
@@ -71,6 +71,7 @@
  *  v5.1.2 대사 표시에 '형광 띠'(글자 아래 연한 띠, 글자는 기본색)와 '굵게' 추가
  *  v5.1.3 양옆 여백 조절, 글자 크기 11까지, 세로선·형광 띠는 선/띠에만 색 + 진하기 조절, 무지개 버튼에 색 36개 판
  *  v5.1.4 테마 '내 색'도 색 판(바탕색 36개)으로, 대사 표시 옆에 '문단을 눌러 지정' 안내
+ *  v5.1.5 문단을 고르고 '✎ 고치기'로 그 문단 글을 바로 고치기 (선택 막대의 칠하기 버튼 자리)
  */
 try {
 
@@ -2794,7 +2795,7 @@ const CC_CSS = "/* ===== 아이폰 느낌 기본값 ===== */\n.cc-root {\n  --bg
           <button data-a="d">대사</button>
           <button data-a="n">지문</button>
           <button data-a="del" class="del">삭제</button>
-          <button data-a="paint" class="paint">✎ 칠하기</button>
+          <button data-a="edit" class="paint">✎ 고치기</button>
         </div>
       </div>
       <div class="ab-paint">
@@ -4104,6 +4105,12 @@ const CC_CSS = "/* ===== 아이폰 느낌 기본값 ===== */\n.cc-root {\n  --bg
       return;
     }
     if (!pids.length) return;
+    if (a === 'edit') { // 고른 문단만 글 고치기 창에 띄운다
+      const only = pids.filter(pid => { const bl = blockOf(pid); return bl && (bl.type === 'p' || bl.type === 'status'); });
+      if (!only.length) { toast('이미지는 고칠 수 없어요', 1400); return; }
+      openWriteEditor(new Set(only));
+      return;
+    }
     if (a === 'del') {
       change(ed => pids.forEach(pid => { ed.hidden[pid] = true; }));
       setTool(null);
@@ -4990,18 +4997,23 @@ const CC_CSS = "/* ===== 아이폰 느낌 기본값 ===== */\n.cc-root {\n  --bg
   }
 
   let edState = null;
-  function openWriteEditor() {
+  function openWriteEditor(only) {
     hideKindPop();
     setTool(null);
     const body = $('ed-body');
-    body.innerHTML = '<p class="ed-tip">원고 전체를 바로 고칠 수 있어요. 문단을 통째로 지우면 그 문단은 빠져요. 이름 바꾸기는 여기서 고친 글에도 그대로 적용돼요.</p>';
+    body.innerHTML = only
+      ? '<p class="ed-tip">고른 문단을 바로 고칠 수 있어요. 글을 다 지우면 그 문단은 빠져요. 이름 바꾸기는 고친 글에도 그대로 적용돼요.</p>'
+      : '<p class="ed-tip">원고 전체를 바로 고칠 수 있어요. 문단을 통째로 지우면 그 문단은 빠져요. 이름 바꾸기는 여기서 고친 글에도 그대로 적용돼요.</p>';
     edState = { items: [], hidden: Object.assign({}, edits.hidden) };
     doc.messages.forEach((m, mi) => {
       const card = document.createElement('div');
       card.className = 'ed-msg' + (m.role === 'user' ? ' user' : '');
       card.innerHTML = `<div class="ed-who">${m.role === 'user' ? '내 메시지' : '캐릭터'}</div>`;
+      let shown = 0;
       m.blocks.forEach((b, bi) => {
         const pid = mi + '.' + bi;
+        if (only && !only.has(pid)) return;
+        shown++;
         if (b.type === 'img' || b.type === 'hr') {
           const row = document.createElement('div');
           row.className = 'ed-img';
@@ -5030,10 +5042,11 @@ const CC_CSS = "/* ===== 아이폰 느낌 기본값 ===== */\n.cc-root {\n  --bg
         card.appendChild(gone);
         edState.items.push({ pid, el: p, original: JSON.stringify(serialize(p)) });
       });
-      body.appendChild(card);
+      if (shown) body.appendChild(card);
     });
     $('editor').classList.remove('hidden');
     body.scrollTop = 0;
+    if (only && edState.items[0]) setTimeout(() => { const el = edState.items[0].el; el.focus(); try { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = shadow.getSelection ? shadow.getSelection() : getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) { /* 무시 */ } }, 120);
   }
   // '글 고치기'는 없앴다 (버튼 없음)
   $('ed-cancel').addEventListener('click', () => { $('editor').classList.add('hidden'); edState = null; });
