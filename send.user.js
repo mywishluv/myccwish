@@ -1,13 +1,19 @@
 // ==UserScript==
 // @name         크랙 보내기 전 확인
 // @namespace    muz
-// @version      1.1.0
+// @version      1.1.4
 // @description  보내기 전에 "보내겠습니까?" 창으로 한 번 더 보고 고칠 수 있어요. 서술은 *별표*, 대사는 "따옴표"로 자동 정리해줘요.
 // @author       muz
 // @match        https://crack.wrtn.ai/*
-// @grant        none
-// @run-at       document-idle
+// @grant        GM_addStyle
+// @inject-into  content
+// @noframes
+// @run-at       document-start
 // ==/UserScript==
+// v1.1.4 파이어폭스에서 크랙 보안 설정 때문에 스크립트가 아예 실행 안 되던 문제 수정
+// v1.1.3 페이지가 다 열리기 전에 꾸밈(CSS)을 넣다가 멈추던 오류 수정
+// v1.1.2 입력칸을 못 찾는 경우 대비(글상자 형태 입력칸도 인식) + 진단 안내 강화
+// v1.1.1 보내기 버튼(재생 버튼)을 못 알아보던 문제 수정, 다른 확프보다 먼저 가로채기
 // v1.1.0 확인창에 맞춤법·띄어쓰기 빠른 검사 버튼 추가 (기기 안에서만 검사, 외부 전송 없음)
 // v1.0.0 첫 버전: 보내기 전 확인창(바로 고치기) + 서술 자동 분리(별표+줄바꿈)
 
@@ -15,10 +21,11 @@
   'use strict';
 
   /* ───────── 크랙 화면 구조 (바뀌면 여기만 고치기) ───────── */
+  const DEBUG = true;  // true로 바꾸면 누른 버튼 정보를 화면에 보여줘요 (오류 찾을 때만)
   const SEL = {
-    input: 'textarea',          // 채팅 입력칸
-    button: 'button',           // 보내기 버튼 후보
-    searchDepth: 5,             // 입력칸에서 몇 단계 위까지 버튼을 찾을지
+    input: 'textarea, [contenteditable="true"], [contenteditable=""], [role="textbox"]', // 채팅 입력칸
+    button: 'button, [role="button"]', // 보내기 버튼 후보
+    searchDepth: 6,             // 입력칸에서 몇 단계 위까지 버튼을 찾을지
   };
   const KEY_SPLIT = 'cpc_auto_split';
 
@@ -151,8 +158,11 @@
     el && el.matches && el.matches(SEL.input) && !el.closest('#cpc-root') && visible(el);
 
   function findInput() {
-    const list = [...document.querySelectorAll(SEL.input)].filter(isChatInput);
-    return list[list.length - 1] || null;
+    const list = [...document.querySelectorAll(SEL.input)].filter(isChatInput)
+      .filter((el) => !el.parentElement || !el.parentElement.closest('[contenteditable="true"]')); // 안쪽 중복 제외
+    if (!list.length) return null;
+    if (list.includes(document.activeElement)) return document.activeElement;
+    return list.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
   }
 
   function findSendButton(ta) {
@@ -163,15 +173,42 @@
       node.querySelectorAll(SEL.button).forEach((b) => {
         if (b.closest('#cpc-root') || !visible(b)) return;
         const r = b.getBoundingClientRect();
-        if (r.bottom >= tr.top - 20 && r.top <= tr.bottom + 60) found.add(b); // 입력칸 줄 근처만
+        if (r.top >= tr.top - 10 && r.top <= tr.bottom + 120) found.add(b); // 입력칸 안쪽~아래 줄만
       });
-      if (found.size) break;
     }
-    // 보내기 버튼은 보통 맨 오른쪽
-    return [...found].sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0] || null;
+    const list = [...found];
+    if (!list.length) return null;
+    // 보내기 버튼 = 맨 아랫줄에서 맨 오른쪽 (위쪽 ↗·∧ 버튼은 제외)
+    const maxBottom = Math.max(...list.map((b) => b.getBoundingClientRect().bottom));
+    return list
+      .filter((b) => b.getBoundingClientRect().bottom >= maxBottom - 30)
+      .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0];
   }
 
+  // 누른 곳이 보내기 버튼인지 (버튼 안의 아이콘을 눌러도 OK)
+  function hitSend(target, show = true) {
+    if (!target || !target.closest || target.closest('#cpc-root')) return null;
+    const ta = findInput();
+    const text = ta ? getText(ta).trim() : '';
+    const send = ta ? findSendButton(ta) : null;
+    if (DEBUG && show) {
+      const b = target.closest(SEL.button) || target;
+      const desc = (el) => el ? `<${el.tagName.toLowerCase()} class="${String(el.className || '').slice(0, 50)}">` : '없음';
+      toast(`[진단]\n입력칸: ${ta ? desc(ta) : '못 찾음'}\n글자 수: ${text.length}\n누른 것: ${desc(b)}\n보내기로 본 것: ${desc(send)}`);
+    }
+    if (!ta || !text || !send) return null;
+    return send === target || send.contains(target) ? ta : null;
+  }
+
+  const getText = (el) => (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value : el.innerText || '');
+
   function setValue(ta, v) {
+    if (ta.tagName !== 'TEXTAREA') {           // 글상자(contenteditable) 형태
+      ta.focus();
+      document.execCommand('selectAll', false, null);
+      document.execCommand('insertText', false, v);
+      return;
+    }
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
     setter.call(ta, v);
     ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -187,20 +224,23 @@
     if (bypass || open || !isPC) return;
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
     const ta = e.target;
-    if (!isChatInput(ta) || !ta.value.trim()) return;
+    if (!isChatInput(ta) || !getText(ta).trim()) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     openSheet(ta);
   }, true);
 
-  // 보내기 버튼 누르기
+  // 보내기 버튼 누르기: 크랙이 누르는 순간(터치·포인터)에 보내버리지 않게 먼저 막고, click 때 확인창 열기
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach((type) => {
+    window.addEventListener(type, (e) => {
+      if (bypass || open) return;
+      if (hitSend(e.target, false)) e.stopImmediatePropagation();
+    }, true);
+  });
   window.addEventListener('click', (e) => {
     if (bypass || open) return;
-    const btn = e.target.closest && e.target.closest(SEL.button);
-    if (!btn) return;
-    const ta = findInput();
-    if (!ta || !ta.value.trim()) return;
-    if (findSendButton(ta) !== btn) return;
+    const ta = hitSend(e.target);
+    if (!ta) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     openSheet(ta);
@@ -221,7 +261,7 @@
         bypass = false;
       }
       setTimeout(() => {
-        if (ta.isConnected && ta.value.trim() && ta.value.trim() === text.trim()) {
+        if (ta.isConnected && getText(ta).trim() && getText(ta).trim() === text.trim()) {
           toast('전송이 안 된 것 같아요 😢 보내기 버튼을 못 찾았을 수 있어요. 댓글로 알려주세요!');
         }
       }, 1500);
@@ -259,10 +299,17 @@
   #cpc-btns button{flex:1;height:50px;border:0;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer}
   #cpc-cancel{background:${C.gray};color:${C.text}}
   #cpc-send{background:#007aff;color:#fff}
-  #cpc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;background:rgba(30,30,30,.92);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;max-width:86vw;text-align:center;font-family:-apple-system,sans-serif}
+  #cpc-toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:2147483647;background:rgba(30,30,30,.92);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;max-width:86vw;text-align:center;font-family:-apple-system,sans-serif}
   @keyframes cpcFade{from{opacity:0}to{opacity:1}}
   @keyframes cpcUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}`;
-  document.head.appendChild(style);
+  // 페이지가 준비된 뒤에 넣기 (너무 일찍 넣으면 오류로 스크립트가 멈춤)
+  const ensureStyle = () => {
+    if (style.isConnected) return;
+    const parent = document.head || document.body || document.documentElement;
+    if (parent) parent.appendChild(style);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureStyle);
+  else ensureStyle();
 
   function getSplit() {
     try { return localStorage.getItem(KEY_SPLIT) !== 'off'; } catch (e) { return true; }
@@ -272,8 +319,9 @@
   }
 
   function openSheet(ta) {
+    ensureStyle();
     open = true;
-    const original = ta.value;
+    const original = getText(ta);
     const splitOn = getSplit();
 
     const root = document.createElement('div');
@@ -372,12 +420,19 @@
   }
 
   function toast(msg) {
+    ensureStyle();
     const old = document.getElementById('cpc-toast');
     if (old) old.remove();
     const t = document.createElement('div');
     t.id = 'cpc-toast';
     t.textContent = msg;
+    t.style.whiteSpace = 'pre-wrap';
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 4000);
+    setTimeout(() => t.remove(), DEBUG ? 8000 : 4000);
+  }
+  if (DEBUG) {
+    const hello = () => setTimeout(() => toast('[진단] 보내기 전 확인 실행 중 ✅\n글 쓰고 ▶ 눌러보세요'), 1500);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hello);
+    else hello();
   }
 })();
