@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.5.9
+// @version      2.6.0
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
 // @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
@@ -11,6 +11,7 @@
 // @grant        none
 // ==/UserScript==
 
+// v2.6.0 변경점: 아이콘에서 캐릭터를 숨기고 숫자만 보기 + 아이콘 크기 조절
 // v2.5.9 변경점: 설정의 테마 목록을 접고 펼 수 있게 (기본은 접힘, 지금 테마만 보여줌)
 // v2.5.8 변경점: 자동 업데이트 주소를 Cracker-newDiary.user.js로 변경
 // v2.5.7 변경점: 떠 있는 아이콘 모양 10가지 중 고르기, 업데이트 주소를 실제 깃허브 파일로 수정
@@ -587,6 +588,30 @@
    #crd-root .fab[data-skin="polaroid"] .num2{font:400 15px/1.1 "Nanum Pen Script",cursive;color:#5d3a45}
    #crd-root .fab.over:not([data-skin="pill"]) .num,#crd-root .fab.over:not([data-skin="pill"]) .num2{color:var(--over)}
    #crd-root .fab[data-skin="badge"].over .num2{color:#fff;background:var(--over)}
+   /* 캐릭터 숨기기 (숫자만) */
+   #crd-root .fab .pnum{display:none}
+   #crd-root .fab.nopet .frame .pet,#crd-root .fab.nopet .shadow{display:none!important}
+   #crd-root .fab.nopet:not([data-skin="badge"]):not([data-skin="ring"]):not([data-skin="tama"]):not([data-skin="polaroid"]) .frame{display:none}
+   #crd-root .fab.nopet[data-skin="pill"]{padding-left:13px}
+   #crd-root .fab.nopet[data-skin="bubble"] .tag{margin-bottom:0;font-size:13px;padding:2px 11px}
+   #crd-root .fab.nopet[data-skin="bubble"] .tag::after{display:none}
+   #crd-root .fab.nopet[data-skin="bare"] .tag{font-size:13px;padding:3px 9px;border-radius:9px}
+   #crd-root .fab.nopet[data-skin="hearts"],#crd-root .fab.nopet[data-skin="nametag"]{padding-left:10px}
+   #crd-root .fab.nopet[data-skin="badge"] .pnum,#crd-root .fab.nopet[data-skin="ring"] .pnum,#crd-root .fab.nopet[data-skin="tama"] .pnum,#crd-root .fab.nopet[data-skin="polaroid"] .pnum{display:block;position:relative;z-index:2;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+   #crd-root .fab.nopet[data-skin="badge"] .info,#crd-root .fab.nopet[data-skin="ring"] .info{display:none}
+   #crd-root .fab.nopet[data-skin="tama"] .pnum{font:700 13px monospace;color:#3d5236}
+   #crd-root .fab.nopet[data-skin="tama"] .info{display:none}
+   #crd-root .fab.nopet[data-skin="polaroid"] .pnum{font:400 22px/1 "Nanum Pen Script",cursive;color:#5d3a45}
+   #crd-root .fab.over.nopet .pnum{color:var(--over)}
+   #crd-root .fab.nopet[data-skin="polaroid"] .info{display:none}
+   #crd-root .fab.nopet[data-skin="ring"] .pnum{font-size:12.5px;letter-spacing:-.3px}
+   #crd-root .fab.over.nopet[data-skin="tama"] .pnum{color:#b4232f}
+   #crd-root .fab.nopet[data-skin="battery"] .num2{font-size:12.5px;font-weight:800}
+   #crd-root .fab.over[data-skin="battery"] .num2{text-shadow:none}
+   #crd-root .fab{scale:var(--fsz,1);transform-origin:100% 0}
+   #crd-root .size-row{display:flex;align-items:center;gap:8px;margin:2px 2px 8px}
+   #crd-root .size-row input{flex:1;accent-color:var(--accent);min-width:0;height:28px}
+   #crd-root .size-row b{min-width:46px;text-align:right;font-size:12px}
    #crd-root .fab-style{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:2px 0 8px}
    #crd-root .fab-style button{border:2px solid transparent;border-radius:12px;background:var(--cell);color:var(--ink);padding:6px 1px 4px;font-size:9.5px;font-weight:700;min-width:0}
    #crd-root .fab-style button span{display:block;font-size:18px;line-height:1.2}
@@ -1609,8 +1634,12 @@
          <input type="checkbox" id="opt-fab" ${db.showFab?'checked':''}></label>
        ${db.showFab?`<label class="toggle"><span>💬 친구가 말 걸기<small>가끔 기분 좋은 한마디와 오늘 사용량 소식을 말풍선으로 알려줘요</small></span>
          <input type="checkbox" id="opt-talk" ${db.talk!==false?'checked':''}></label>`:''}
+       ${db.showFab?`<label class="toggle"><span>🔢 숫자만 보기<small>캐릭터를 숨기고 오늘 쓴 크래커 숫자만 보여줘요</small></span>
+         <input type="checkbox" id="opt-nopet" ${db.fabNoPet?'checked':''}></label>
+       <div class="muted" style="margin:6px 2px 2px">아이콘 크기</div>
+       <div class="size-row"><span style="font-size:11px;font-weight:800">가</span><input type="range" id="fab-size" min="70" max="160" step="10" value="${Math.round(fabScale()*100)}" aria-label="아이콘 크기"><span style="font-size:18px;font-weight:800">가</span><b id="fab-size-v">${sizeName(Math.round(fabScale()*100))}</b></div>`:''}
        ${db.showFab?`<div class="muted" style="margin:4px 2px 4px">아이콘 모양</div><div class="fab-style">${FAB_STYLES.map(([id,nm,ic])=>`<button data-fabstyle="${id}" class="${(db.fabStyle||'pill')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`:''}
-       ${db.showFab?`<details class="diary-fold" style="margin:2px 0 8px"><summary>캐릭터 고르기 · ${PET_LIST.filter(p=>petUnlocked(p.id)).length}/${PET_LIST.length}</summary><div class="fold-body"><div class="pet-grid">${PET_LIST.map(pt=>{
+       ${db.showFab&&!db.fabNoPet?`<details class="diary-fold" style="margin:2px 0 8px"><summary>캐릭터 고르기 · ${PET_LIST.filter(p=>petUnlocked(p.id)).length}/${PET_LIST.length}</summary><div class="fold-body"><div class="pet-grid">${PET_LIST.map(pt=>{
          const id=pt.id,ok=petUnlocked(id),sel=(petUnlocked(db.pet)?db.pet:'berry')===id;
          return `<button class="pet-choice ${sel?'sel':''} ${ok?'':'locked'}" data-pet="${id}" aria-label="${pt.name}${ok?'':' (잠김)'}">${petSvg(id)}<span>${ok?pt.name:pt.unlock+'판'}</span>${ok?'':'<i class="lk">🔒</i>'}</button>`}).join('')}</div></div></details>`:''}
        <label class="toggle"><span>⚠️ 한도 알림 말풍선<small>한도 80%를 넘은 날, 채팅을 치기 시작하면 아이콘 위에 말풍선이 떠요</small></span>
@@ -1660,7 +1689,7 @@
    const FAB_STYLES=[['pill','알약','💊'],['bubble','말풍선','💬'],['badge','동글 뱃지','⭕'],['bare','캐릭터만','🐾'],['ring','원형 게이지','🔄'],
      ['hearts','하트 게이지','💗'],['tama','다마고치','🥚'],['nametag','이름표','🏷️'],['battery','배터리','🔋'],['polaroid','폴라로이드','📷']];
    // 모든 모양이 같은 부품을 쓰고, CSS가 모양마다 보이는 부품과 배치를 바꿔요
-   fab.innerHTML='<span class="fill"></span><span class="tag"><span class="num"></span></span><span class="frame"><span class="pet"></span></span><span class="info"><span class="nm"></span><span class="hearts"></span><span class="batt2"><i></i></span><span class="num2"></span></span><span class="shadow"></span>';
+   fab.innerHTML='<span class="fill"></span><span class="tag"><span class="num"></span></span><span class="frame"><span class="pet"></span><span class="pnum"></span></span><span class="info"><span class="nm"></span><span class="hearts"></span><span class="batt2"><i></i></span><span class="num2"></span></span><span class="shadow"></span>';
    let fabPetId='';
    const fabFill=fab.querySelector('.fill'),fabNum=fab.querySelector('.num');
    function paintFab(){
@@ -1670,7 +1699,11 @@
      const pct=goal?Math.min(100,used/goal*100):0;
      const skin=FAB_STYLES.some(x=>x[0]===db.fabStyle)?db.fabStyle:'pill';
      fab.dataset.skin=skin;
+     const nopet=!!db.fabNoPet;
+     fab.classList.toggle('nopet',nopet);
+     fab.style.setProperty('--fsz',fabScale());
      fabNum.textContent=fmt(used);
+     fab.querySelector('.pnum').textContent=fmt(used);
      const left=goal?Math.max(0,100-used/goal*100):100;
      fab.style.setProperty('--pct',pct+'%');
      fab.style.setProperty('--left',left+'%');
@@ -1678,7 +1711,7 @@
      const hn=Math.ceil(left/20);
      fab.querySelector('.hearts').innerHTML='♥'.repeat(hn)+`<i>${'♥'.repeat(5-hn)}</i>`;
      const pid=petUnlocked(db.pet)?db.pet:'berry';
-     fab.querySelector('.nm').textContent=PETS[pid]?.name||'';
+     fab.querySelector('.nm').textContent=nopet?'오늘 크래커':(PETS[pid]?.name||'');
      if(pid!==fabPetId){fabPetId=pid;fab.querySelector('.pet').innerHTML=petSvg(pid)}
      fab.classList.toggle('over',!!goal&&used>goal);
      fab.classList.toggle('near',!!goal&&used<=goal&&used>=goal*.8);
@@ -1688,9 +1721,12 @@
      requestAnimationFrame(()=>requestAnimationFrame(()=>{fabFill.style.width=pct+'%'}));
      checkMilestone();
    }
+   function fabScale(){const v=Number(db.fabSize)||100;return Math.max(70,Math.min(160,v))/100}
+   const sizeName=v=>v<=80?'작게':v<=100?'보통':v<=120?'크게':'아주 크게';
    function placeFab(){
      const p=db.fabPos||{};
-     const w=fab.offsetWidth||80,h=fab.offsetHeight||34;
+     const sc=fabScale();
+     const w=(fab.offsetWidth||80)*sc,h=(fab.offsetHeight||34)*sc;
      const top=Number.isFinite(p.top)?p.top:window.innerHeight*.55;
      const right=Number.isFinite(p.right)?p.right:10;
      fab.style.top=Math.max(8,Math.min(window.innerHeight-h-8,top))+'px';
@@ -2752,6 +2788,13 @@
        if(!db.talk)hideBubble();
        toast(db.talk?'캐릭터가 가끔 말을 걸어요 ♡':'말 걸기를 껐어요');
      }
+     if(e.target.id==='opt-nopet'){
+       db.fabNoPet=e.target.checked;save();paintFab();
+       const fd=[...root.querySelectorAll('.diary-fold')].find(x=>x.textContent.includes('캐릭터 고르기'));
+       if(fd)fd.style.display=db.fabNoPet?'none':'';
+       toast(db.fabNoPet?'캐릭터를 숨기고 숫자만 보여줘요':'캐릭터가 다시 나와요 ♡');
+     }
+     if(e.target.id==='fab-size'){toast('창을 닫으면 바뀐 크기가 보여요')}
      if(e.target.id==='opt-fab'){
        db.showFab=e.target.checked;save();paintFab();if(!db.showFab)hideBubble();render();
      }
@@ -2787,6 +2830,10 @@
        if(st)st.textContent='저장 중…';
        clearTimeout(noteTimer);
        noteTimer=setTimeout(save,500);
+     }
+     if(e.target.id==='fab-size'){
+       db.fabSize=Number(e.target.value)||100;save();paintFab();
+       const o=root.querySelector('#fab-size-v');if(o)o.textContent=sizeName(db.fabSize);
      }
      if(e.target.id==='goal-daily'){
        db.goalDaily=Math.max(0,Number(e.target.value)||0);save();
