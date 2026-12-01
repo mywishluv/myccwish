@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.6.0
+// @version      2.6.1
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
 // @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
@@ -11,6 +11,7 @@
 // @grant        none
 // ==/UserScript==
 
+// v2.6.1 변경점: 칭찬 스티커판 모양 7가지 중 고르기(쿠폰·길·노트·유리병·우표·별 잇기), '오늘 한 줄'을 스티커판 아래로
 // v2.6.0 변경점: 아이콘에서 캐릭터를 숨기고 숫자만 보기 + 아이콘 크기 조절
 // v2.5.9 변경점: 설정의 테마 목록을 접고 펼 수 있게 (기본은 접힘, 지금 테마만 보여줌)
 // v2.5.8 변경점: 자동 업데이트 주소를 Cracker-newDiary.user.js로 변경
@@ -818,6 +819,107 @@
    #crd-root .theme-choice{position:relative}
    #crd-root .theme-choice.locked{filter:grayscale(.85);opacity:.55}
    #crd-root .theme-choice .lk{position:absolute;top:3px;right:4px;font-size:10px;filter:none}
+   /* ---- 스티커판 모양 ---- */
+
+#crd-root .cz{position:relative}
+/* A 쿠폰 도장카드 */
+#crd-root .cA{display:flex;border:2px solid var(--accent);border-radius:14px;background:var(--paper);position:relative;overflow:hidden}
+#crd-root .cA::before,#crd-root .cA::after{content:'';position:absolute;left:74px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);z-index:2}
+#crd-root .cA::before{top:-10px}#crd-root .cA::after{bottom:-10px}
+#crd-root .cA .stub{width:82px;flex:none;background:var(--accent);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:2px dashed color-mix(in srgb,var(--on) 60%,transparent);padding:8px 4px;text-align:center}
+#crd-root .cA .stub small{font-size:9px;letter-spacing:1.5px;opacity:.85}
+#crd-root .cA .stub b{font-size:22px;line-height:1}
+#crd-root .cA .stub span{font-size:10px}
+#crd-root .cA .g{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:10px 10px 10px 14px}
+#crd-root .cA .c{aspect-ratio:1;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));display:grid;place-items:center;font-size:10px;color:color-mix(in srgb,var(--soft) 60%,transparent);font-weight:700}
+#crd-root .cA .c.f{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+#crd-root .cA .c.f svg{width:70%;height:70%}
+#crd-root .cA .c.f:nth-child(odd) svg{transform:rotate(-12deg)}#crd-root .cA .c.f:nth-child(even) svg{transform:rotate(9deg)}
+#crd-root .cA .c.n{border:2px solid var(--accent);color:var(--accent);font-size:16px;animation:crd-pulse 1.1s infinite}
+#crd-root .cA .c.last{border-style:solid;font-size:15px;color:inherit}
+/* B 길 따라가기 */
+#crd-root .cB{border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:10px 12px 8px}
+#crd-root .cB .path{position:relative;display:grid;grid-template-columns:repeat(5,1fr);row-gap:14px;padding:4px 0}
+#crd-root .cB svg.road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#crd-root .cB .t{position:relative;z-index:1;justify-self:center;width:36px;height:36px;border-radius:11px;background:var(--cell);border:2px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--soft);font-weight:700}
+#crd-root .cB .t.f{background:color-mix(in srgb,var(--accent) 18%,var(--paper));border-color:var(--accent)}
+#crd-root .cB .t.f svg{width:70%;height:70%}
+#crd-root .cB .t.n{border-color:var(--accent);border-style:dashed;color:var(--accent)}
+#crd-root .cB .t.n .me{position:absolute;bottom:22px;left:50%;margin-left:-14px;width:28px;height:31px;animation:crd-bob 1s ease-in-out infinite}
+#crd-root .cB .t.last{font-size:18px;background:transparent;border-style:dashed}
+#crd-root .cB .r2{direction:rtl}
+@keyframes crd-bob{50%{transform:translateY(-3px)}}
+/* C 노트 + 마스킹테이프 */
+#crd-root .cC{position:relative;margin-top:8px;border-radius:4px;padding:16px 12px 10px;background:var(--paper);
+ background-image:repeating-linear-gradient(transparent 0 23px,color-mix(in srgb,var(--accent) 16%,transparent) 23px 24px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#crd-root .cC .tape{position:absolute;top:-9px;width:62px;height:20px;background:color-mix(in srgb,var(--accent) 35%,transparent);opacity:.85}
+#crd-root .cC .tape.l{left:14px;transform:rotate(-6deg)}#crd-root .cC .tape.r{right:14px;transform:rotate(5deg);background:color-mix(in srgb,var(--leaf) 40%,transparent)}
+#crd-root .cC .ttl{font:400 21px/1 "Nanum Pen Script",cursive;color:var(--accent);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+#crd-root .cC .ttl small{font-size:16px;color:var(--soft)}
+#crd-root .cC .g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#crd-root .cC .c{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 70%,transparent)}
+#crd-root .cC .c.f{border:0;background:transparent}
+#crd-root .cC .c.f svg{width:82%;height:82%;filter:drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+#crd-root .cC .c.f:nth-child(3n) svg{transform:rotate(-10deg)}#crd-root .cC .c.f:nth-child(3n+1) svg{transform:rotate(8deg)}
+#crd-root .cC .c.n{border-color:var(--accent);color:var(--accent);font-size:18px;animation:crd-pulse 1.1s infinite}
+#crd-root .cC .c.last{font-size:18px}
+#crd-root .cC .foot{font:400 15px/1.2 "Nanum Pen Script",cursive;color:var(--soft);margin-top:6px}
+/* D 유리병 */
+#crd-root .cD{display:flex;gap:12px;align-items:center;border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:10px 12px}
+#crd-root .cD .jar{position:relative;width:92px;height:108px;flex:none}
+#crd-root .cD .jar .glass{position:absolute;left:6px;right:6px;top:16px;bottom:0;border:2.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:16px 16px 22px 22px;background:color-mix(in srgb,var(--cell) 60%,transparent);overflow:hidden}
+#crd-root .cD .jar .lid{position:absolute;left:14px;right:14px;top:4px;height:14px;border-radius:5px;background:var(--accent)}
+#crd-root .cD .jar .in{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:0 1px;padding:3px}
+#crd-root .cD .jar .in svg{width:22px;height:22px;margin:-2px}
+#crd-root .cD .jar .in svg:nth-child(odd){transform:rotate(-20deg)}#crd-root .cD .jar .in svg:nth-child(3n){transform:rotate(25deg)}
+#crd-root .cD .jar .shine{position:absolute;left:16px;top:26px;width:6px;height:46px;border-radius:4px;background:rgba(255,255,255,.55)}
+#crd-root .cD .side{flex:1;min-width:0}
+#crd-root .cD .side b{font-size:14px;display:block}
+#crd-root .cD .side .cnt{font-size:24px;font-weight:800;color:var(--accent);line-height:1.2}
+#crd-root .cD .side .cnt small{font-size:12px;color:var(--soft)}
+#crd-root .cD .put{margin-top:6px;border:0;border-radius:20px;background:var(--accent);color:var(--on);font-size:12px;font-weight:700;padding:6px 12px;animation:crd-pulse 1.1s infinite}
+#crd-root .cD .nx{font-size:10.5px;color:var(--soft);margin-top:5px;line-height:1.4}
+/* E 우표 시트 */
+#crd-root .cE{border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,var(--paper));padding:10px;border:1px solid var(--line)}
+#crd-root .cE .hd{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--accent);font-weight:800;margin-bottom:6px}
+#crd-root .cE .g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#crd-root .cE .c{aspect-ratio:4/5;background:var(--paper);display:grid;place-items:center;position:relative;padding:5px;outline:4px dotted color-mix(in srgb,var(--accent) 12%,var(--paper));outline-offset:-2px}
+#crd-root .cE .c i{position:absolute;inset:5px;border:1px solid var(--line);font-style:normal;font-size:9px;color:var(--soft);padding:2px 3px}
+#crd-root .cE .c.f i{border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+#crd-root .cE .c svg{width:62%;height:62%;position:relative}
+#crd-root .cE .c.n i{border:1.5px dashed var(--accent)}
+#crd-root .cE .c.n b{color:var(--accent);font-size:18px;position:relative;animation:crd-pulse 1.1s infinite}
+#crd-root .cE .c.last b{font-size:18px;position:relative}
+#crd-root .cE .pm{position:absolute;right:-2px;top:2px;width:34px;height:34px;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:50%;font-size:7px;color:var(--accent);display:grid;place-items:center;transform:rotate(-15deg);font-weight:800;line-height:1.1;text-align:center}
+/* F 별 이어가기 (한 줄) */
+#crd-root .cF{border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:10px 12px}
+#crd-root .cF .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#crd-root .cF .hd b{font-size:13px}#crd-root .cF .hd span{font-size:11px;color:var(--soft)}
+#crd-root .cF .line{position:relative;display:grid;grid-template-columns:repeat(11,1fr);align-items:center}
+#crd-root .cF .bar{position:absolute;left:4%;right:4%;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--line)}
+#crd-root .cF .bar i{display:block;height:100%;width:var(--p);border-radius:4px;background:var(--accent)}
+#crd-root .cF .d{position:relative;justify-self:center;width:24px;height:24px;border-radius:50%;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+#crd-root .cF .d.f{border-color:var(--accent);background:var(--accent)}
+#crd-root .cF .d.f svg{width:72%;height:72%;filter:brightness(0) invert(1)}
+#crd-root .cF .d.n{border-color:var(--accent);width:28px;height:28px;animation:crd-pulse 1.1s infinite;color:var(--accent);font-size:13px;font-weight:800}
+#crd-root .cF .d.last{border:0;background:transparent;font-size:20px;width:30px;height:30px}
+#crd-root .cF .nums{display:grid;grid-template-columns:repeat(11,1fr);font-size:9px;color:var(--soft);text-align:center;margin-top:3px}
+#crd-root .cF .msg{font-size:11px;color:var(--soft);margin-top:8px}
+
+#crd-root .pb{margin:0 0 10px}
+#crd-root .pb button.c,#crd-root .pb button.t,#crd-root .pb button.d,#crd-root .pb .c.n{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+#crd-root .pb button.c,#crd-root .pb button.t,#crd-root .pb button.d{padding:0;background:var(--paper)}
+#crd-root .pb .w{opacity:.75;font-size:13px}
+#crd-root .pb .new svg{animation:crd-stamp .55s cubic-bezier(.3,1.7,.5,1)}
+#crd-root .pb .praise-msg{margin:7px 2px 0}
+#crd-root .cB .praise-head{margin-bottom:6px}
+#crd-root .cE .c.n b{pointer-events:none}
+#crd-root .cE button.c{border:0}
+#crd-root .cD .nx b{display:inline;font-size:inherit;color:var(--accent)}
+#crd-root .cD .jar .in svg.new{animation:crd-drop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes crd-drop{from{transform:translateY(-70px) rotate(-40deg);opacity:0}to{opacity:1}}
+#crd-root .cF .d.w{font-size:11px}
+
    #crd-root .praise-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
    #crd-root .praise-head b{font-size:14px}
    #crd-root .praise-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
@@ -1378,26 +1480,66 @@
    const waitText=()=>{const m=Math.ceil(waitMs()/60000),h=Math.floor(m/60);return h?`${h}시간${m%60?` ${m%60}분`:''}`:`${m}분`};
    const canPlace=()=>pendingDays().length>0&&waitMs()===0;
    const nextUnlock=()=>{const r=rewards().filter(x=>boards()<x.at).sort((a,b)=>a.at-b.at);return r.length?r.filter(x=>x.at===r[0].at):null};
+   const BOARD_STYLES=[['basic','기본','🍓'],['coupon','쿠폰','🎟️'],['road','스티커 길','🐾'],['note','노트','📒'],['jar','유리병','🫙'],['stamp','우표','✉️'],['line','별 잇기','⭐']];
    function praiseBoard(){
      if(!db.praise)return '';
-     const pr=db.praise,goal=Number(db.goalDaily)||0,pend=pendingDays().length;
-     const cells=Array.from({length:10},(_,i)=>{
-       const c=pr.placed[i];
-       if(c)return `<div class="pcell full ${i===justPlaced?'new':''}" title="${esc(c.d)}">${stickerArt(c.t)}</div>`;
-       if(i===pr.placed.length&&pend&&!waitMs())return `<button class="pcell next" data-act="praise-place" aria-label="스티커 붙이기">＋</button>`;
-       if(i===pr.placed.length&&pend)return `<div class="pcell wait" title="${resetLabel}에 붙일 수 있어요">⏳</div>`;
-       return `<div class="pcell"></div>`;
-     }).join('');
+     const pr=db.praise,goal=Number(db.goalDaily)||0,pend=pendingDays().length,wait=pend&&waitMs();
      const nu=nextUnlock();
+     const gift=nu?`다음 선물 (${nu[0].at}판): ${[nu.filter(x=>x.kind==='pet').map(x=>x.name).join('·'),...nu.filter(x=>x.kind==='theme').map(x=>x.name+' 테마')].filter(Boolean).join(' + ')}`:'선물을 전부 열었어요! 🎉';
      const msg=!goal?'설정에서 하루 한도를 정하면, 한도 안에서 지나간 날마다 스티커가 생겨요.'
-       :pend&&waitMs()?`오늘 스티커는 붙였어요! 다음 장은 <b>${resetLabel}</b>에 (${waitText()} 남음)${pend>1?` · 모아둔 스티커 ${pend}장`:''}`
+       :wait?`오늘 스티커는 붙였어요! 다음 장은 <b>${resetLabel}</b>에 (${waitText()} 남음)${pend>1?` · 모아둔 스티커 ${pend}장`:''}`
        :pend?`<b>스티커 ${pend}장</b>이 기다려요! 반짝이는 칸을 눌러 붙여 주세요 ♡`
        :'하루 한도 안으로 하루가 지나가면 다음 날 스티커 1장이 생겨요. 하루 한 장씩 붙일 수 있어요.';
-     justPlaced=-1;
+     const st=BOARD_STYLES.some(x=>x[0]===db.boardStyle)?db.boardStyle:'basic';
+     const n=pr.placed.length,jp=justPlaced;justPlaced=-1;
+     // 칸 상태: f 붙음 · n 붙일 차례 · w 기다리는 중 · e 빈칸
+     const kind=i=>i<n?'f':i===n&&pend?(wait?'w':'n'):'e';
+     const art=i=>stickerArt(pr.placed[i].t);
+     const place='data-act="praise-place" aria-label="스티커 붙이기"';
+     const waitTip=`title="${resetLabel}에 붙일 수 있어요"`;
+     const msgEl=`<div class="praise-msg">${msg}<br>${gift}</div>`;
+     const head=t=>`<div class="praise-head"><b>${t}</b><span class="muted">${n}/10 · 완성 ${boards()}판</span></div>`;
+     const cell=(i,cls,emptyLabel)=>{const k=kind(i),nw=i===jp?' new':'';
+       if(k==='f')return `<div class="${cls} f${nw}" title="${esc(pr.placed[i].d)}">${art(i)}</div>`;
+       if(k==='n')return `<button class="${cls} n" ${place}>＋</button>`;
+       if(k==='w')return `<div class="${cls} w" ${waitTip}>⏳</div>`;
+       return i===9?`<div class="${cls} last">🎁</div>`:`<div class="${cls}">${emptyLabel(i)}</div>`};
+     const ten=[...Array(10).keys()];
+     if(st==='coupon')return `<div class="pb" id="praise-board"><div class="cA"><div class="stub"><small>PRAISE</small><b>${n}<span>/10</span></b><span>완성 ${boards()}판</span></div>
+       <div class="g">${ten.map(i=>cell(i,'c',i=>i+1)).join('')}</div></div>${msgEl}</div>`;
+     if(st==='road'){
+       const pid=petUnlocked(db.pet)?db.pet:'berry';
+       const t=i=>{const k=kind(i);if(k==='n'||k==='w')return `<${k==='n'?'button':'div'} class="t ${k}" ${k==='n'?place:waitTip}>${k==='n'?'＋':'⏳'}<span class="me">${petSvg(pid)}</span></${k==='n'?'button':'div'}>`;return cell(i,'t',i=>i+1)};
+       return `<div class="pb" id="praise-board"><div class="cB">${head('칭찬 스티커 길')}<div class="path">
+         <svg class="road" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 25 H90 Q100 25 100 50 Q100 75 90 75 H10" fill="none" stroke="var(--line)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-dasharray="2 6" stroke-linecap="round"/></svg>
+         ${[0,1,2,3,4].map(t).join('')}${[9,8,7,6,5].map(t).join('')}</div>${msgEl}</div></div>`;
+     }
+     if(st==='note')return `<div class="pb" id="praise-board"><div class="cC"><span class="tape l"></span><span class="tape r"></span>
+       <div class="ttl">참 잘했어요 스티커판 <small>${n}/10 · ${boards()}판 완성</small></div>
+       <div class="g">${ten.map(i=>cell(i,'c',()=>'')).join('')}</div><div class="foot">✎ ${msg.replace(/<[^>]+>/g,'')}</div><div class="foot" style="font-size:13px;margin-top:2px">${gift}</div></div></div>`;
+     if(st==='jar'){
+       const btn=pend&&!wait?`<button class="put" ${place}>＋ 스티커 넣기</button>`:'';
+       return `<div class="pb" id="praise-board"><div class="cD"><div class="jar"><div class="lid"></div><div class="glass"><div class="in">${pr.placed.map((c,i)=>stickerArt(c.t).replace('<svg',`<svg class="${i===jp?'new':''}"`)).join('')}</div></div><div class="shine"></div></div>
+         <div class="side"><b>칭찬 스티커 병</b><div class="cnt">${n}<small> / 10장 · 완성 ${boards()}병</small></div>${btn}<div class="nx">${pend&&!wait?'':msg+'<br>'}${gift}</div></div></div></div>`;
+     }
+     if(st==='stamp')return `<div class="pb" id="praise-board"><div class="cE"><div class="hd"><span>PRAISE STAMPS</span><span>${n}/10 · ✉ ${boards()}</span></div><div class="g">${ten.map(i=>{
+         const k=kind(i),nw=i===jp?' new':'';
+         if(k==='f')return `<div class="c f${nw}" title="${esc(pr.placed[i].d)}"><i>${i+1}</i>${art(i)}${i===n-1?'<span class="pm">GOOD<br>DAY</span>':''}</div>`;
+         if(k==='n')return `<button class="c n" ${place}><i></i><b>＋</b></button>`;
+         if(k==='w')return `<div class="c w" ${waitTip}><i></i><b>⏳</b></div>`;
+         return i===9?`<div class="c last"><i></i><b>🎁</b></div>`:`<div class="c"><i>${i+1}</i></div>`}).join('')}</div></div>${msgEl}</div>`;
+     if(st==='line')return `<div class="pb" id="praise-board"><div class="cF"><div class="hd"><b>칭찬 스티커</b><span>${n}/10 · 완성 ${boards()}판</span></div>
+       <div class="line"><div class="bar"><i style="--p:${n/10*100}%"></i></div>${ten.map(i=>{const k=kind(i);return k==='e'?`<div class="d"></div>`:cell(i,'d',()=>'')}).join('')}<div class="d last">🎁</div></div>
+       <div class="praise-msg" style="margin:8px 0 0">${msg}<br>${gift}</div></div></div>`;
+     const cells=ten.map(i=>{const k=kind(i);
+       if(k==='f')return `<div class="pcell full ${i===jp?'new':''}" title="${esc(pr.placed[i].d)}">${art(i)}</div>`;
+       if(k==='n')return `<button class="pcell next" ${place}>＋</button>`;
+       if(k==='w')return `<div class="pcell wait" ${waitTip}>⏳</div>`;
+       return `<div class="pcell"></div>`}).join('');
      return card('',`
-       <div class="praise-head" id="praise-board"><b>칭찬 스티커판</b><span class="muted">${pr.placed.length}/10 · 완성 ${boards()}판</span></div>
+       <div class="praise-head" id="praise-board"><b>칭찬 스티커판</b><span class="muted">${n}/10 · 완성 ${boards()}판</span></div>
        <div class="praise-grid">${cells}</div>
-       <div class="praise-msg">${msg}${nu?`<br>다음 선물 (${nu[0].at}판): ${[nu.filter(x=>x.kind==='pet').map(x=>x.name).join('·'),...nu.filter(x=>x.kind==='theme').map(x=>x.name+' 테마')].filter(Boolean).join(' + ')}`:'<br>선물을 전부 열었어요! 🎉'}</div>`);
+       <div class="praise-msg">${msg}<br>${gift}</div>`);
    }
    function placeSticker(){
      const pend=pendingDays();
@@ -1630,6 +1772,7 @@
      `)+card('기능 켜고 끄기',`
        <label class="toggle" style="border-top:0"><span>🍓 칭찬 스티커판<small>달력 아래에 스티커판을 보여줘요 · 꺼도 스티커는 계속 모여요</small></span>
          <input type="checkbox" id="opt-praise" ${db.showPraise!==false?'checked':''}></label>
+       ${db.showPraise!==false?`<div class="muted" style="margin:4px 2px 4px">스티커판 모양</div><div class="fab-style board-style">${BOARD_STYLES.map(([id,nm,ic])=>`<button data-boardstyle="${id}" class="${(db.boardStyle||'basic')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`:''}
        <label class="toggle"><span>🐱 픽셀 친구 아이콘<small>화면 옆에 오늘 쓴 크래커가 떠 있어요 · 끌어서 옮기기</small></span>
          <input type="checkbox" id="opt-fab" ${db.showFab?'checked':''}></label>
        ${db.showFab?`<label class="toggle"><span>💬 친구가 말 걸기<small>가끔 기분 좋은 한마디와 오늘 사용량 소식을 말풍선으로 알려줘요</small></span>
@@ -1675,7 +1818,7 @@
        ['calendar','cal','달력'],['stats','chart','통계'],['settings','set','설정']
      ].map(([id,i,t])=>`<button data-tab="${id}" class="${tab===id?'active':''}">${ic(i)}<span>${t}</span></button>`).join('');
      content.innerHTML=tab==='calendar'
-       ?diaryOpen?diary():summary()+calendar()+quick()+(db.showPraise!==false?praiseBoard():'')
+       ?diaryOpen?diary():summary()+calendar()+(db.showPraise!==false?praiseBoard():'')+quick()
        :tab==='stats'?stats()+overview():settings();
      if(tab==='calendar'&&diaryOpen)initDiary();
    }
@@ -2675,6 +2818,10 @@
      if(b.dataset.tab){tab=b.dataset.tab;diaryOpen=false;render();content.scrollTop=0;return}
      if(b.dataset.statMonth){month=b.dataset.statMonth;render();return}
      if(b.dataset.day){day=b.dataset.day;month=day.slice(0,7);diaryOpen=true;selected=-1;selectedCapture=-1;render();content.scrollTop=0;return}
+     if(b.dataset.boardstyle){
+       db.boardStyle=b.dataset.boardstyle;save();
+       root.querySelectorAll('.board-style button').forEach(x=>x.classList.toggle('sel',x===b));
+       toast('달력 화면에서 바뀐 스티커판이 보여요');return}
      if(b.dataset.fabstyle){
        db.fabStyle=b.dataset.fabstyle;save();paintFab();
        root.querySelectorAll('.fab-style button').forEach(x=>x.classList.toggle('sel',x===b));
