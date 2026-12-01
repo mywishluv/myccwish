@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.6.1
+// @version      2.6.3
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
 // @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
@@ -11,6 +11,8 @@
 // @grant        none
 // ==/UserScript==
 
+// v2.6.3 변경점: 설정의 아이콘 모양·크기도 접고 펼 수 있게 (기본은 접힘)
+// v2.6.2 변경점: 설정의 스티커판 모양 목록을 접고 펼 수 있게 (기본은 접힘)
 // v2.6.1 변경점: 칭찬 스티커판 모양 7가지 중 고르기(쿠폰·길·노트·유리병·우표·별 잇기), '오늘 한 줄'을 스티커판 아래로
 // v2.6.0 변경점: 아이콘에서 캐릭터를 숨기고 숫자만 보기 + 아이콘 크기 조절
 // v2.5.9 변경점: 설정의 테마 목록을 접고 펼 수 있게 (기본은 접힘, 지금 테마만 보여줌)
@@ -1772,16 +1774,18 @@
      `)+card('기능 켜고 끄기',`
        <label class="toggle" style="border-top:0"><span>🍓 칭찬 스티커판<small>달력 아래에 스티커판을 보여줘요 · 꺼도 스티커는 계속 모여요</small></span>
          <input type="checkbox" id="opt-praise" ${db.showPraise!==false?'checked':''}></label>
-       ${db.showPraise!==false?`<div class="muted" style="margin:4px 2px 4px">스티커판 모양</div><div class="fab-style board-style">${BOARD_STYLES.map(([id,nm,ic])=>`<button data-boardstyle="${id}" class="${(db.boardStyle||'basic')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`:''}
+       ${db.showPraise!==false?(()=>{const cur=BOARD_STYLES.find(x=>x[0]===db.boardStyle)||BOARD_STYLES[0];
+         return `<details class="diary-fold board-fold" style="margin:2px 0 8px"><summary><span>스티커판 모양 · <span class="bf-cur">${cur[2]} ${cur[1]}</span></span></summary><div class="fold-body"><div class="fab-style board-style">${BOARD_STYLES.map(([id,nm,ic])=>`<button data-boardstyle="${id}" class="${cur[0]===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div></div></details>`})():''}
        <label class="toggle"><span>🐱 픽셀 친구 아이콘<small>화면 옆에 오늘 쓴 크래커가 떠 있어요 · 끌어서 옮기기</small></span>
          <input type="checkbox" id="opt-fab" ${db.showFab?'checked':''}></label>
        ${db.showFab?`<label class="toggle"><span>💬 친구가 말 걸기<small>가끔 기분 좋은 한마디와 오늘 사용량 소식을 말풍선으로 알려줘요</small></span>
          <input type="checkbox" id="opt-talk" ${db.talk!==false?'checked':''}></label>`:''}
        ${db.showFab?`<label class="toggle"><span>🔢 숫자만 보기<small>캐릭터를 숨기고 오늘 쓴 크래커 숫자만 보여줘요</small></span>
          <input type="checkbox" id="opt-nopet" ${db.fabNoPet?'checked':''}></label>
+       ${(()=>{const fs=FAB_STYLES.find(x=>x[0]===db.fabStyle)||FAB_STYLES[0];return `<details class="diary-fold icon-fold" style="margin:2px 0 8px"><summary><span>아이콘 모양 · <span class="if-cur">${fs[2]} ${fs[1]} · ${sizeName(Math.round(fabScale()*100))}</span></span></summary><div class="fold-body">`})()}
        <div class="muted" style="margin:6px 2px 2px">아이콘 크기</div>
-       <div class="size-row"><span style="font-size:11px;font-weight:800">가</span><input type="range" id="fab-size" min="70" max="160" step="10" value="${Math.round(fabScale()*100)}" aria-label="아이콘 크기"><span style="font-size:18px;font-weight:800">가</span><b id="fab-size-v">${sizeName(Math.round(fabScale()*100))}</b></div>`:''}
-       ${db.showFab?`<div class="muted" style="margin:4px 2px 4px">아이콘 모양</div><div class="fab-style">${FAB_STYLES.map(([id,nm,ic])=>`<button data-fabstyle="${id}" class="${(db.fabStyle||'pill')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`:''}
+       <div class="size-row"><span style="font-size:11px;font-weight:800">가</span><input type="range" id="fab-size" min="70" max="160" step="10" value="${Math.round(fabScale()*100)}" aria-label="아이콘 크기"><span style="font-size:18px;font-weight:800">가</span><b id="fab-size-v">${sizeName(Math.round(fabScale()*100))}</b></div>
+       <div class="muted" style="margin:4px 2px 4px">아이콘 모양</div><div class="fab-style">${FAB_STYLES.map(([id,nm,ic])=>`<button data-fabstyle="${id}" class="${(db.fabStyle||'pill')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div></div></details>`:''}
        ${db.showFab&&!db.fabNoPet?`<details class="diary-fold" style="margin:2px 0 8px"><summary>캐릭터 고르기 · ${PET_LIST.filter(p=>petUnlocked(p.id)).length}/${PET_LIST.length}</summary><div class="fold-body"><div class="pet-grid">${PET_LIST.map(pt=>{
          const id=pt.id,ok=petUnlocked(id),sel=(petUnlocked(db.pet)?db.pet:'berry')===id;
          return `<button class="pet-choice ${sel?'sel':''} ${ok?'':'locked'}" data-pet="${id}" aria-label="${pt.name}${ok?'':' (잠김)'}">${petSvg(id)}<span>${ok?pt.name:pt.unlock+'판'}</span>${ok?'':'<i class="lk">🔒</i>'}</button>`}).join('')}</div></div></details>`:''}
@@ -1866,6 +1870,7 @@
    }
    function fabScale(){const v=Number(db.fabSize)||100;return Math.max(70,Math.min(160,v))/100}
    const sizeName=v=>v<=80?'작게':v<=100?'보통':v<=120?'크게':'아주 크게';
+   function paintIconFold(){const o=root.querySelector('.if-cur');if(!o)return;const fs=FAB_STYLES.find(x=>x[0]===db.fabStyle)||FAB_STYLES[0];o.textContent=`${fs[2]} ${fs[1]} · ${sizeName(Math.round(fabScale()*100))}`}
    function placeFab(){
      const p=db.fabPos||{};
      const sc=fabScale();
@@ -2821,11 +2826,12 @@
      if(b.dataset.boardstyle){
        db.boardStyle=b.dataset.boardstyle;save();
        root.querySelectorAll('.board-style button').forEach(x=>x.classList.toggle('sel',x===b));
+       {const c=BOARD_STYLES.find(x=>x[0]===db.boardStyle),o=root.querySelector('.bf-cur');if(c&&o)o.textContent=c[2]+' '+c[1]}
        toast('달력 화면에서 바뀐 스티커판이 보여요');return}
      if(b.dataset.fabstyle){
        db.fabStyle=b.dataset.fabstyle;save();paintFab();
        root.querySelectorAll('.fab-style button').forEach(x=>x.classList.toggle('sel',x===b));
-       toast('창을 닫으면 바뀐 아이콘이 보여요');return}
+       paintIconFold();toast('창을 닫으면 바뀐 아이콘이 보여요');return}
      if(b.dataset.pet){
        const id=b.dataset.pet;
        if(!petUnlocked(id)){toast(`칭찬 스티커판을 ${PETS[id].unlock}판 모으면 만날 수 있어요 (지금 ${boards()}판)`);return}
@@ -2980,7 +2986,7 @@
      }
      if(e.target.id==='fab-size'){
        db.fabSize=Number(e.target.value)||100;save();paintFab();
-       const o=root.querySelector('#fab-size-v');if(o)o.textContent=sizeName(db.fabSize);
+       const o=root.querySelector('#fab-size-v');if(o)o.textContent=sizeName(db.fabSize);paintIconFold();
      }
      if(e.target.id==='goal-daily'){
        db.goalDaily=Math.max(0,Number(e.target.value)||0);save();
