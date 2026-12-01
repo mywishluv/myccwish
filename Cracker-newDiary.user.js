@@ -1,16 +1,17 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.5.7
+// @version      2.5.8
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
-// @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary_v2.4.0.user.js
-// @updateURL    https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary_v2.4.0.user.js
+// @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
+// @updateURL    https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
 // @match        https://crack.wrtn.ai/*
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==
 
+// v2.5.8 변경점: 자동 업데이트 주소를 Cracker-newDiary.user.js로 변경
 // v2.5.7 변경점: 떠 있는 아이콘 모양 10가지 중 고르기, 업데이트 주소를 실제 깃허브 파일로 수정
 // v2.5.6 변경점: 설정에 '기능 켜고 끄기' 칸(스티커판·픽셀 친구·말 걸기·한도 말풍선)
 // v2.5.5 변경점: 해금 순서 정리 — 한 판에 테마 1개 + 친구 1마리(3판마다 2마리), 총 20판
