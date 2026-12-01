@@ -1,15 +1,34 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.5.6
+// @version      2.5.7
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
-// @downloadURL  https://github.com/mywishluv/myccwish/raw/main/Cracker-newDiary.user.js
-// @updateURL    https://github.com/mywishluv/myccwish/raw/main/Cracker-newDiary.user.js
+// @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary_v2.4.0.user.js
+// @updateURL    https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary_v2.4.0.user.js
 // @match        https://crack.wrtn.ai/*
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==
+
+// v2.5.7 변경점: 떠 있는 아이콘 모양 10가지 중 고르기, 업데이트 주소를 실제 깃허브 파일로 수정
+// v2.5.6 변경점: 설정에 '기능 켜고 끄기' 칸(스티커판·픽셀 친구·말 걸기·한도 말풍선)
+// v2.5.5 변경점: 해금 순서 정리 — 한 판에 테마 1개 + 친구 1마리(3판마다 2마리), 총 20판
+// v2.5.4 변경점: 칭찬 스티커는 자정마다 한 장씩, 스티커 기준 한도는 그날 값으로 고정(바꾸면 다음 날부터)
+// v2.5.3 변경점: 테마 5개 추가(핑크 디카·레시피북·코지 카페·딸기 파르페·인형뽑기), 대사 100개 추가, 이름 고정+자동 업데이트 주소
+// v2.5.2 변경점: 스킨 테마도 스티커 해금으로, 새 테마 4개(장마·아이스 하트폰·체리 컴팩트·핑크 레오파드), 웃긴 대사 추가
+// v2.5.1 변경점: 캐릭터 말 걸기(시간대별 한마디 + 사용량 소식, 300여 개), 설정에서 끌 수 있음
+// v2.5.0 변경점: 테마 7개 새로 디자인(미니홈피·클릭휠·폴더폰·레트로 게임기·블랙 리본·플레이리스트·레이스), 에어팟·크라프트·그라파이트 삭제
+// v2.4.9 변경점: 픽셀 친구 30종(판마다 3마리씩 해금), 스티커판 한 줄로 작게, 테마 4개 추가(에어팟·미니홈피·크라프트·그라파이트)
+// v2.4.8 변경점: 칭찬 스티커는 한 장 붙이면 24시간 뒤에 다음 장을 붙일 수 있게
+// v2.4.7 변경점: 아이콘을 움직이는 픽셀 캐릭터로(6종), 스티커판을 모으면 캐릭터 해금
+// v2.4.6 변경점: 칭찬 스티커판(한도 안에서 지나간 날마다 1장, 10칸=1판) + 판을 모으면 열리는 테마 4개(벚꽃·마카롱·수박·오로라)
+// v2.4.5 변경점: 잠금 대신 아이콘 위 한도 말풍선, 아이콘에 한도만큼 차오르는 애니메이션, 아이콘 로고 제거
+// v2.4.4 변경점: 오늘 사용량 떠 있는 아이콘(끌어서 이동), 하루 한도 넘으면 보내기 전에 막는 절약 잠금 추가
+// v2.4.3 변경점: 저장소를 IndexedDB로 옮겨 '저장 공간 부족' 팝업 해결 (기존 데이터 자동 이사), 사진 스티커 용량 줄임
+// v2.4.2 변경점: 새 테마 4개(라벤더 구름·소다 바다·민트초코·레몬에이드), 설정 화면 짧게 정리
+// v2.4.1 변경점: 달력 숫자를 k 대신 실제 숫자로, 통계 화면 짧게 정리, '오늘 한 줄'을 달력 아래로
+// v2.4.0 변경점: 딸기우유·밤하늘 별빛 테마 새로 디자인, 색 진하기 달력, '오늘 한 줄' 바로 쓰기, 일기 자동 저장, 하단 빈 공간 제거
 
  (() => {
    'use strict';
@@ -497,6 +516,79 @@
    #crd-root .bubble.out{animation:crd-out .25s ease-in forwards}
    @keyframes crd-pop{from{opacity:0;transform:scale(.4) translateY(8px)}to{opacity:1;transform:none}}
    @keyframes crd-out{to{opacity:0;transform:scale(.7)}}
+
+   /* ---- 아이콘 모양 ---- */
+   #crd-root .fab .tag,#crd-root .fab .info,#crd-root .fab .shadow,#crd-root .fab .nm,#crd-root .fab .hearts,#crd-root .fab .batt2,#crd-root .fab .num2{display:none}
+   #crd-root .fab[data-skin="pill"] .tag{display:contents}
+   #crd-root .fab[data-skin="pill"] .frame{order:-1}
+   #crd-root .fab:not([data-skin="pill"]){border:0;background:transparent;padding:0;box-shadow:none;overflow:visible;min-width:0;flex-direction:column;align-items:center;gap:2px}
+   #crd-root .fab:not([data-skin="pill"]) .fill{display:none}
+   #crd-root .fab:not([data-skin="pill"]) .px{margin:0;width:38px;height:42px}
+   #crd-root .fab .frame{position:relative;z-index:1;display:flex}
+   /* 말풍선 */
+   #crd-root .fab[data-skin="bubble"] .tag{display:block;position:relative;background:var(--solid);border:2px solid var(--accent);border-radius:12px;padding:0 9px;font-size:12px;margin-bottom:5px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+   #crd-root .fab[data-skin="bubble"] .tag::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accent);border-bottom:0}
+   #crd-root .fab[data-skin="bubble"] .px{filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+   /* 동글 뱃지 */
+   #crd-root .fab[data-skin="badge"] .frame{width:58px;height:58px;border-radius:50%;background:var(--solid);border:2.5px solid var(--accent);align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+   #crd-root .fab[data-skin="badge"] .frame .px{width:34px;height:37px}
+   #crd-root .fab[data-skin="badge"] .info{display:block;order:3;margin-top:-12px;position:relative;z-index:2}
+   #crd-root .fab[data-skin="badge"] .num2{display:block;background:var(--accent);color:var(--on);font-size:11px;padding:0 8px;border-radius:10px;white-space:nowrap}
+   /* 캐릭터만 */
+   #crd-root .fab[data-skin="bare"] .tag{display:block;order:0;background:var(--ink);color:var(--bg);font-size:10.5px;border-radius:6px;padding:0 6px}
+   #crd-root .fab[data-skin="bare"] .frame{order:1}
+   #crd-root .fab[data-skin="bare"] .shadow{display:block;order:2;width:30px;height:6px;border-radius:50%;background:rgba(0,0,0,.18);margin-top:-4px}
+   /* 원형 게이지 */
+   #crd-root .fab[data-skin="ring"] .frame{width:62px;height:62px;border-radius:50%;align-items:center;justify-content:center;
+     background:conic-gradient(var(--accent) var(--pct,0%),color-mix(in srgb,var(--accent) 18%,var(--solid)) 0);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+   #crd-root .fab.over[data-skin="ring"] .frame{background:var(--over)}
+   #crd-root .fab[data-skin="ring"] .frame::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--solid)}
+   #crd-root .fab[data-skin="ring"] .frame .px{width:32px;height:35px}
+   #crd-root .fab[data-skin="ring"] .info,#crd-root .fab[data-skin="ring"] .num2{display:block;font-size:12px;text-shadow:0 0 3px var(--solid),0 0 3px var(--solid)}
+   /* 하트 게이지 */
+   #crd-root .fab[data-skin="hearts"]{flex-direction:row;background:var(--solid);border:2px solid color-mix(in srgb,var(--accent) 45%,var(--solid));border-radius:16px;padding:3px 10px 3px 3px;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+   #crd-root .fab[data-skin="hearts"] .px{width:32px;height:35px}
+   #crd-root .fab[data-skin="hearts"] .info{display:block;text-align:left;line-height:1.2}
+   #crd-root .fab[data-skin="hearts"] .hearts{display:block;color:var(--accent);font-size:13px;letter-spacing:-1px}
+   #crd-root .fab[data-skin="hearts"] .hearts i{font-style:normal;color:color-mix(in srgb,var(--accent) 22%,var(--solid))}
+   #crd-root .fab.over[data-skin="hearts"] .hearts i{color:color-mix(in srgb,var(--soft) 45%,var(--solid))}
+   #crd-root .fab.over[data-skin="hearts"] .hearts::after{content:" 💔";font-size:11px}
+   #crd-root .fab[data-skin="hearts"] .num2{display:block;font-size:10px;color:var(--soft)}
+   /* 다마고치 */
+   #crd-root .fab[data-skin="tama"]{width:72px;height:84px;justify-content:center;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;
+     background:color-mix(in srgb,var(--accent) 55%,#fff);border:2.5px solid var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+   #crd-root .fab[data-skin="tama"] .frame{width:46px;height:38px;background:#c9e3c0;border:2.5px solid #6f6268;border-radius:6px;align-items:center;justify-content:center}
+   #crd-root .fab[data-skin="tama"] .frame .px{width:28px;height:31px;filter:grayscale(1) contrast(1.4) brightness(.75)}
+   #crd-root .fab[data-skin="tama"] .info,#crd-root .fab[data-skin="tama"] .num2{display:block}
+   #crd-root .fab[data-skin="tama"] .num2{font:700 10px monospace;background:#fff;color:#5d3a45;border-radius:4px;padding:0 4px;margin-top:1px}
+   /* 이름표 */
+   #crd-root .fab[data-skin="nametag"]{flex-direction:row;background:var(--solid);border:2px solid var(--ink);border-radius:10px;padding:2px 10px 2px 2px;gap:4px;box-shadow:3px 3px 0 var(--ink)}
+   #crd-root .fab[data-skin="nametag"] .px{width:32px;height:35px}
+   #crd-root .fab[data-skin="nametag"] .info{display:block;text-align:left;line-height:1.15}
+   #crd-root .fab[data-skin="nametag"] .nm{display:block;font-size:10px;color:var(--accent)}
+   #crd-root .fab[data-skin="nametag"] .num2{display:block;font-size:13px}
+   /* 배터리 */
+   #crd-root .fab[data-skin="battery"]{flex-direction:row;gap:5px}
+   #crd-root .fab[data-skin="battery"] .px{filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+   #crd-root .fab[data-skin="battery"] .info{display:block;text-align:center}
+   #crd-root .fab[data-skin="battery"] .batt2{display:block;position:relative;width:40px;height:18px;border:2.5px solid var(--ink);border-radius:5px;padding:2px;background:var(--solid)}
+   #crd-root .fab[data-skin="battery"] .batt2::after{content:'';position:absolute;right:-6px;top:4px;width:3px;height:6px;background:var(--ink);border-radius:0 2px 2px 0}
+   #crd-root .fab[data-skin="battery"] .batt2 i{display:block;height:100%;width:var(--left,100%);border-radius:2px;background:#6cc28a;transition:width 1s}
+   #crd-root .fab.near[data-skin="battery"] .batt2 i{background:#f0b23a}
+   #crd-root .fab.over[data-skin="battery"] .batt2{border-color:var(--over)}
+   #crd-root .fab[data-skin="battery"] .num2{display:block;font-size:10px;color:var(--ink);text-shadow:0 0 3px var(--solid)}
+   /* 폴라로이드 */
+   #crd-root .fab[data-skin="polaroid"]{background:#fff;padding:4px 4px 2px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.22);transform:rotate(-5deg);gap:0}
+   #crd-root .fab[data-skin="polaroid"] .frame{width:50px;height:46px;background:color-mix(in srgb,var(--accent) 22%,#fff);align-items:center;justify-content:center}
+   #crd-root .fab[data-skin="polaroid"] .frame .px{width:32px;height:35px}
+   #crd-root .fab[data-skin="polaroid"] .info,#crd-root .fab[data-skin="polaroid"] .num2{display:block}
+   #crd-root .fab[data-skin="polaroid"] .num2{font:400 15px/1.1 "Nanum Pen Script",cursive;color:#5d3a45}
+   #crd-root .fab.over:not([data-skin="pill"]) .num,#crd-root .fab.over:not([data-skin="pill"]) .num2{color:var(--over)}
+   #crd-root .fab[data-skin="badge"].over .num2{color:#fff;background:var(--over)}
+   #crd-root .fab-style{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:2px 0 8px}
+   #crd-root .fab-style button{border:2px solid transparent;border-radius:12px;background:var(--cell);color:var(--ink);padding:6px 1px 4px;font-size:9.5px;font-weight:700;min-width:0}
+   #crd-root .fab-style button span{display:block;font-size:18px;line-height:1.2}
+   #crd-root .fab-style button.sel{border-color:var(--accent)}
    #crd-root .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;
      border-top:1px solid var(--line);font-size:13px;cursor:pointer}
    #crd-root .toggle small{display:block;font-size:11px;color:var(--soft);font-weight:400}
@@ -1504,6 +1596,7 @@
          <input type="checkbox" id="opt-fab" ${db.showFab?'checked':''}></label>
        ${db.showFab?`<label class="toggle"><span>💬 친구가 말 걸기<small>가끔 기분 좋은 한마디와 오늘 사용량 소식을 말풍선으로 알려줘요</small></span>
          <input type="checkbox" id="opt-talk" ${db.talk!==false?'checked':''}></label>`:''}
+       ${db.showFab?`<div class="muted" style="margin:4px 2px 4px">아이콘 모양</div><div class="fab-style">${FAB_STYLES.map(([id,nm,ic])=>`<button data-fabstyle="${id}" class="${(db.fabStyle||'pill')===id?'sel':''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`:''}
        ${db.showFab?`<details class="diary-fold" style="margin:2px 0 8px"><summary>캐릭터 고르기 · ${PET_LIST.filter(p=>petUnlocked(p.id)).length}/${PET_LIST.length}</summary><div class="fold-body"><div class="pet-grid">${PET_LIST.map(pt=>{
          const id=pt.id,ok=petUnlocked(id),sel=(petUnlocked(db.pet)?db.pet:'berry')===id;
          return `<button class="pet-choice ${sel?'sel':''} ${ok?'':'locked'}" data-pet="${id}" aria-label="${pt.name}${ok?'':' (잠김)'}">${petSvg(id)}<span>${ok?pt.name:pt.unlock+'판'}</span>${ok?'':'<i class="lk">🔒</i>'}</button>`}).join('')}</div></div></details>`:''}
@@ -1550,7 +1643,11 @@
 
    // ---- 떠 있는 아이콘 ----
    // 숫자 뒤로 한도만큼 차오르는 막대 (한도 넘으면 빨간색)
-   fab.innerHTML='<span class="fill"></span><span class="pet"></span><span class="num"></span>';
+   // 아이콘 모양 10가지 (설정 → 기능 켜고 끄기 → 아이콘 모양)
+   const FAB_STYLES=[['pill','알약','💊'],['bubble','말풍선','💬'],['badge','동글 뱃지','⭕'],['bare','캐릭터만','🐾'],['ring','원형 게이지','🔄'],
+     ['hearts','하트 게이지','💗'],['tama','다마고치','🥚'],['nametag','이름표','🏷️'],['battery','배터리','🔋'],['polaroid','폴라로이드','📷']];
+   // 모든 모양이 같은 부품을 쓰고, CSS가 모양마다 보이는 부품과 배치를 바꿔요
+   fab.innerHTML='<span class="fill"></span><span class="tag"><span class="num"></span></span><span class="frame"><span class="pet"></span></span><span class="info"><span class="nm"></span><span class="hearts"></span><span class="batt2"><i></i></span><span class="num2"></span></span><span class="shadow"></span>';
    let fabPetId='';
    const fabFill=fab.querySelector('.fill'),fabNum=fab.querySelector('.num');
    function paintFab(){
@@ -1558,8 +1655,17 @@
      if(!db.showFab)return;
      const used=amount(today()),goal=Number(db.goalDaily)||0;
      const pct=goal?Math.min(100,used/goal*100):0;
+     const skin=FAB_STYLES.some(x=>x[0]===db.fabStyle)?db.fabStyle:'pill';
+     fab.dataset.skin=skin;
      fabNum.textContent=fmt(used);
+     const left=goal?Math.max(0,100-used/goal*100):100;
+     fab.style.setProperty('--pct',pct+'%');
+     fab.style.setProperty('--left',left+'%');
+     fab.querySelector('.num2').textContent=skin==='hearts'&&goal?`${fmt(used)} / ${fmt(goal)}`:skin==='polaroid'?`${fmt(used)} ♡`:fmt(used);
+     const hn=Math.ceil(left/20);
+     fab.querySelector('.hearts').innerHTML='♥'.repeat(hn)+`<i>${'♥'.repeat(5-hn)}</i>`;
      const pid=petUnlocked(db.pet)?db.pet:'berry';
+     fab.querySelector('.nm').textContent=PETS[pid]?.name||'';
      if(pid!==fabPetId){fabPetId=pid;fab.querySelector('.pet').innerHTML=petSvg(pid)}
      fab.classList.toggle('over',!!goal&&used>goal);
      fab.classList.toggle('near',!!goal&&used<=goal&&used>=goal*.8);
@@ -2520,6 +2626,10 @@
      if(b.dataset.tab){tab=b.dataset.tab;diaryOpen=false;render();content.scrollTop=0;return}
      if(b.dataset.statMonth){month=b.dataset.statMonth;render();return}
      if(b.dataset.day){day=b.dataset.day;month=day.slice(0,7);diaryOpen=true;selected=-1;selectedCapture=-1;render();content.scrollTop=0;return}
+     if(b.dataset.fabstyle){
+       db.fabStyle=b.dataset.fabstyle;save();paintFab();
+       root.querySelectorAll('.fab-style button').forEach(x=>x.classList.toggle('sel',x===b));
+       toast('창을 닫으면 바뀐 아이콘이 보여요');return}
      if(b.dataset.pet){
        const id=b.dataset.pet;
        if(!petUnlocked(id)){toast(`칭찬 스티커판을 ${PETS[id].unlock}판 모으면 만날 수 있어요 (지금 ${boards()}판)`);return}
