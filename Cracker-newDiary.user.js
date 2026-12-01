@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         📔 크래커 다이어리
 // @namespace    cracker-diary-integrated
-// @version      2.5.8
+// @version      2.5.9
 // @description  크래커 사용량 달력, 월별 통계, 절약 목표, 일기장 꾸미기 기능
 // @author       muz
 // @downloadURL  https://github.com/mywishluv/myccwish/raw/refs/heads/main/Cracker-newDiary.user.js
@@ -11,6 +11,26 @@
 // @grant        none
 // ==/UserScript==
 
+// v2.5.9 변경점: 설정의 테마 목록을 접고 펼 수 있게 (기본은 접힘, 지금 테마만 보여줌)
+// v2.5.8 변경점: 자동 업데이트 주소를 Cracker-newDiary.user.js로 변경
+// v2.5.7 변경점: 떠 있는 아이콘 모양 10가지 중 고르기, 업데이트 주소를 실제 깃허브 파일로 수정
+// v2.5.6 변경점: 설정에 '기능 켜고 끄기' 칸(스티커판·픽셀 친구·말 걸기·한도 말풍선)
+// v2.5.5 변경점: 해금 순서 정리 — 한 판에 테마 1개 + 친구 1마리(3판마다 2마리), 총 20판
+// v2.5.4 변경점: 칭찬 스티커는 자정마다 한 장씩, 스티커 기준 한도는 그날 값으로 고정(바꾸면 다음 날부터)
+// v2.5.3 변경점: 테마 5개 추가(핑크 디카·레시피북·코지 카페·딸기 파르페·인형뽑기), 대사 100개 추가, 이름 고정+자동 업데이트 주소
+// v2.5.2 변경점: 스킨 테마도 스티커 해금으로, 새 테마 4개(장마·아이스 하트폰·체리 컴팩트·핑크 레오파드), 웃긴 대사 추가
+// v2.5.1 변경점: 캐릭터 말 걸기(시간대별 한마디 + 사용량 소식, 300여 개), 설정에서 끌 수 있음
+// v2.5.0 변경점: 테마 7개 새로 디자인(미니홈피·클릭휠·폴더폰·레트로 게임기·블랙 리본·플레이리스트·레이스), 에어팟·크라프트·그라파이트 삭제
+// v2.4.9 변경점: 픽셀 친구 30종(판마다 3마리씩 해금), 스티커판 한 줄로 작게, 테마 4개 추가(에어팟·미니홈피·크라프트·그라파이트)
+// v2.4.8 변경점: 칭찬 스티커는 한 장 붙이면 24시간 뒤에 다음 장을 붙일 수 있게
+// v2.4.7 변경점: 아이콘을 움직이는 픽셀 캐릭터로(6종), 스티커판을 모으면 캐릭터 해금
+// v2.4.6 변경점: 칭찬 스티커판(한도 안에서 지나간 날마다 1장, 10칸=1판) + 판을 모으면 열리는 테마 4개(벚꽃·마카롱·수박·오로라)
+// v2.4.5 변경점: 잠금 대신 아이콘 위 한도 말풍선, 아이콘에 한도만큼 차오르는 애니메이션, 아이콘 로고 제거
+// v2.4.4 변경점: 오늘 사용량 떠 있는 아이콘(끌어서 이동), 하루 한도 넘으면 보내기 전에 막는 절약 잠금 추가
+// v2.4.3 변경점: 저장소를 IndexedDB로 옮겨 '저장 공간 부족' 팝업 해결 (기존 데이터 자동 이사), 사진 스티커 용량 줄임
+// v2.4.2 변경점: 새 테마 4개(라벤더 구름·소다 바다·민트초코·레몬에이드), 설정 화면 짧게 정리
+// v2.4.1 변경점: 달력 숫자를 k 대신 실제 숫자로, 통계 화면 짧게 정리, '오늘 한 줄'을 달력 아래로
+// v2.4.0 변경점: 딸기우유·밤하늘 별빛 테마 새로 디자인, 색 진하기 달력, '오늘 한 줄' 바로 쓰기, 일기 자동 저장, 하단 빈 공간 제거
 
  (() => {
    'use strict';
@@ -404,7 +424,7 @@
    const usageOverview=(usage,manual)=>{const months={};let total=0,days=0,first='';for(const d of [...new Set([...Object.keys(usage),...Object.keys(manual)])].sort()){const v=Math.max(0,(Number(usage[d])||0)+(Number(manual[d])||0));if(!v)continue;first||=d;total+=v;days++;const m=months[d.slice(0,7)]||={month:d.slice(0,7),total:0,days:0};m.total+=v;m.days++}return {total,days,first,months:Object.values(months)}};
    let usage=db.usage||{},apiOk=false,status='연결 전',busy=false;
    let tab='calendar',month=today().slice(0,7),day=today();
-   let diaryOpen=false,pack='큐티',selected=-1,noteTimer=null,showAllMonths=false;
+   let themeFoldOpen=false,diaryOpen=false,pack='큐티',selected=-1,noteTimer=null,showAllMonths=false;
    let selectedCapture=-1;
 
    const amount=d=>Math.max(0,(Number(usage[d])||0)+(Number(db.manual[d])||0));
@@ -762,6 +782,14 @@
    #crd-root .btn3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
    #crd-root .btn3 .btn{padding:8px 2px;white-space:nowrap}
    #crd-root .theme-choice.sel{border-color:var(--accent)}
+   #crd-root .theme-fold>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;user-select:none}
+   #crd-root .theme-fold>summary::-webkit-details-marker{display:none}
+   #crd-root .theme-fold>summary::after{content:'⌄';margin-left:auto;font-size:18px;color:var(--soft);transition:transform .15s}
+   #crd-root .theme-fold[open]>summary::after{transform:rotate(180deg)}
+   #crd-root .tf-cur{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);flex:none}
+   #crd-root .tf-cur svg{width:24px;height:24px}
+   #crd-root .tf-txt b{display:block;font-size:14px}
+   #crd-root .tf-txt small{display:block;font-size:11px;color:var(--soft)}
    #crd-root .theme-choice{position:relative}
    #crd-root .theme-choice.locked{filter:grayscale(.85);opacity:.55}
    #crd-root .theme-choice .lk{position:absolute;top:3px;right:4px;font-size:10px;filter:none}
@@ -1561,11 +1589,14 @@
    }
 
    function settings(){
-     return card(`테마 <span class="muted" style="font-weight:400">· ${theme().name}</span>`,`<div class="theme-grid">${
-       Object.entries(THEMES).map(([id,t])=>`
+     const unl=Object.keys(THEMES).filter(unlocked).length,tot=Object.keys(THEMES).length;
+     return card('',`<details class="theme-fold" ${themeFoldOpen?'open':''}><summary>
+       <span class="tf-cur" style="background:${theme().preview};color:${theme().ink}">${logo()}</span>
+       <span class="tf-txt"><b>테마</b><small>${theme().name} · ${unl}/${tot} 열림</small></span></summary><div class="theme-grid" style="margin-top:10px">${
+       Object.entries(THEMES).sort((a,b)=>(unlocked(a[0])?0:1)-(unlocked(b[0])?0:1)||(a[1].unlock||0)-(b[1].unlock||0)).map(([id,t])=>`
        <button data-theme="${id}" class="theme-choice ${db.theme===id?'sel':''} ${unlocked(id)?'':'locked'}" aria-label="${t.name}${unlocked(id)?'':' (잠김)'}"
          style="background:${t.preview};color:${t.ink}">${t.icon?art(t.icon):ic('pencil')}<span>${unlocked(id)?(t.short||t.name):t.unlock+'판'}</span>${unlocked(id)?'':'<i class="lk">🔒</i>'}</button>`).join('')
-     }</div>`)+card('한도',`
+     }</div></details>`)+card('한도',`
        <div class="pair">
          <label><span>하루</span><input id="goal-daily" type="number" min="0" inputmode="numeric" value="${db.goalDaily}"></label>
          <label><span>한 달</span><input id="goal-monthly" type="number" min="0" inputmode="numeric" value="${db.goalMonthly}"></label>
@@ -2701,6 +2732,7 @@
      if(e.target.id==='quick-line'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();quickSave()}
    });
 
+   root.addEventListener('toggle',e=>{if(e.target.classList?.contains('theme-fold'))themeFoldOpen=e.target.open},true);
    root.addEventListener('change',async e=>{
      if(e.target.id==='photo-upload'){
        await uploadPhotos(e.target.files);e.target.value='';
